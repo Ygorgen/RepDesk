@@ -1,14 +1,11 @@
 package com.repdesk.controller;
 
-import com.repdesk.model.ServiceOrder;
+import com.repdesk.data.dto.v1.ServiceOrderDTO;
 import com.repdesk.service.ServiceOrderService;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.http.HttpStatus;
-import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.http.MediaType;
+import org.springframework.web.bind.annotation.*;
+
 
 @RestController
 @RequestMapping("/api/service-orders")
@@ -17,12 +14,17 @@ public class ServiceOrderController {
     @Autowired
     private ServiceOrderService service;
 
-    @PostMapping
-    public ResponseEntity <ServiceOrder> create(@RequestBody ServiceOrder serviceOrder){
+    @PostMapping(produces = MediaType.APPLICATION_JSON_VALUE,consumes = MediaType.APPLICATION_JSON_VALUE)
+    public ServiceOrderDTO create(@RequestBody ServiceOrderDTO serviceOrder) {
 
-        ServiceOrder created = service.create(serviceOrder);
+        return service.createServiceOrder(serviceOrder);
 
-        return ResponseEntity.status(HttpStatus.CREATED).body(created);
+    }
+
+    @GetMapping(value = "/{id}", produces = MediaType.APPLICATION_JSON_VALUE)
+    public ServiceOrderDTO findById(@PathVariable("id") Long id){
+
+        return service.findServiceOrderById(id);
     }
 
 }

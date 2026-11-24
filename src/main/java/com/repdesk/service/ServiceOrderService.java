@@ -1,29 +1,55 @@
 package com.repdesk.service;
 
 import com.repdesk.Repository.ServiceOrderRepository;
+import com.repdesk.controller.TestLogControler;
+import com.repdesk.data.dto.v1.ServiceOrderDTO;
 import com.repdesk.enums.ServiceOrderStatus;
+import com.repdesk.mapper.custom.ServiceOrderMapper;
 import com.repdesk.model.ServiceOrder;
 import jakarta.transaction.Transactional;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.UUID;
+import  static com.repdesk.mapper.ObjectMapper.*;
 
 @Service
 public class ServiceOrderService {
+    private Logger logger = LoggerFactory.getLogger(TestLogControler.class.getName());
 
     @Autowired
     ServiceOrderRepository repository;
 
-    @Transactional
-    public ServiceOrder create(ServiceOrder serviceOrder) {
-        serviceOrder.setProtocol(generateProtocol());
-        serviceOrder.setStatus(ServiceOrderStatus.RECEIVED);
-        serviceOrder.setReceivedAt(LocalDateTime.now());
+    @Autowired
+    ServiceOrderMapper converter;
 
-        return repository.save(serviceOrder);
+    @Transactional
+    public ServiceOrderDTO createServiceOrder(ServiceOrderDTO dto) {
+        logger.info("Creating a service order");
+
+        var entity = parseObjetct(dto,ServiceOrder.class);
+
+        entity.setProtocol(generateProtocol());
+        entity.setStatus(ServiceOrderStatus.RECEIVED);
+        entity.setReceivedAt(LocalDateTime.now());
+        return parseObjetct(repository.save(entity),ServiceOrderDTO.class);
+
+    }
+
+    public ServiceOrderDTO findServiceOrderById(Long id){
+        logger.info("Finding one service order");
+
+        var entity = repository.findById(id)
+                .orElseThrow(() -> new RuntimeException("Service order not found"));
+
+
+        return parseObjetct(entity,ServiceOrderDTO.class);
+
     }
 
     private String generateProtocol() {
