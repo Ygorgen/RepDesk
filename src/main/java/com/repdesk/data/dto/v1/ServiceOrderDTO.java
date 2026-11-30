@@ -3,6 +3,7 @@ package com.repdesk.data.dto.v1;
 import com.fasterxml.jackson.annotation.JsonFormat;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonPropertyOrder;
+import com.repdesk.enums.PaymentMethod;
 import com.repdesk.enums.ServiceOrderStatus;
 import jakarta.persistence.*;
 import org.springframework.data.annotation.LastModifiedDate;
@@ -10,6 +11,8 @@ import org.springframework.data.annotation.LastModifiedDate;
 import java.io.Serializable;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Objects;
 @JsonPropertyOrder({"id","clientName","protocol","contactNumber","status","problem","budgetAmount","receivedAt","receivedAt"})
 public class ServiceOrderDTO implements Serializable {
@@ -42,6 +45,10 @@ public class ServiceOrderDTO implements Serializable {
 
     private boolean wetDevice;
 
+    private PaymentMethod paymentMethod;
+
+    private String observations;
+
     @JsonInclude(JsonInclude.Include.NON_NULL)
     private BigDecimal budgetAmount;
 
@@ -53,7 +60,6 @@ public class ServiceOrderDTO implements Serializable {
     @JsonInclude(JsonInclude.Include.NON_NULL)
     @JsonFormat(pattern = "dd/MM/yyyy HH:mm")
     private LocalDateTime deliveredAt;
-
 
     public ServiceOrderDTO() {
     }
@@ -154,6 +160,22 @@ public class ServiceOrderDTO implements Serializable {
         this.wetDevice = wetDevice;
     }
 
+    public PaymentMethod getPaymentMethod() {
+        return paymentMethod;
+    }
+
+    public void setPaymentMethod(PaymentMethod paymentMethod) {
+        this.paymentMethod = paymentMethod;
+    }
+
+    public String getObservations() {
+        return observations;
+    }
+
+    public void setObservations(String observations) {
+        this.observations = observations;
+    }
+
     public BigDecimal getBudgetAmount() {
         return budgetAmount;
     }
@@ -180,12 +202,12 @@ public class ServiceOrderDTO implements Serializable {
 
     @Override
     public boolean equals(Object o) {
-        if (!(o instanceof ServiceOrderDTO that)) return false;
-        return isWetDevice() == that.isWetDevice() && Objects.equals(getId(), that.getId()) && Objects.equals(getProtocol(), that.getProtocol()) && Objects.equals(getClientName(), that.getClientName()) && Objects.equals(getContactNumber(), that.getContactNumber()) && getStatus() == that.getStatus() && Objects.equals(getProblem(), that.getProblem()) && Objects.equals(getTurnsOn(), that.getTurnsOn()) && Objects.equals(getScreenWorking(), that.getScreenWorking()) && Objects.equals(getTouchWorking(), that.getTouchWorking()) && Objects.equals(getChargingWorking(), that.getChargingWorking()) && Objects.equals(getPhysicalDamage(), that.getPhysicalDamage()) && Objects.equals(getBudgetAmount(), that.getBudgetAmount()) && Objects.equals(getReceivedAt(), that.getReceivedAt()) && Objects.equals(getDeliveredAt(), that.getDeliveredAt());
+        if (!(o instanceof ServiceOrderDTO dto)) return false;
+        return isWetDevice() == dto.isWetDevice() && Objects.equals(getId(), dto.getId()) && Objects.equals(getProtocol(), dto.getProtocol()) && Objects.equals(getClientName(), dto.getClientName()) && Objects.equals(getContactNumber(), dto.getContactNumber()) && getStatus() == dto.getStatus() && Objects.equals(getProblem(), dto.getProblem()) && Objects.equals(getTurnsOn(), dto.getTurnsOn()) && Objects.equals(getScreenWorking(), dto.getScreenWorking()) && Objects.equals(getTouchWorking(), dto.getTouchWorking()) && Objects.equals(getChargingWorking(), dto.getChargingWorking()) && Objects.equals(getPhysicalDamage(), dto.getPhysicalDamage()) && getPaymentMethod() == dto.getPaymentMethod() && Objects.equals(getObservations(), dto.getObservations()) && Objects.equals(getBudgetAmount(), dto.getBudgetAmount()) && Objects.equals(getReceivedAt(), dto.getReceivedAt()) && Objects.equals(getDeliveredAt(), dto.getDeliveredAt());
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(getId(), getProtocol(), getClientName(), getContactNumber(), getStatus(), getProblem(), getTurnsOn(), getScreenWorking(), getTouchWorking(), getChargingWorking(), getPhysicalDamage(), isWetDevice(), getBudgetAmount(), getReceivedAt(), getDeliveredAt());
+        return Objects.hash(getId(), getProtocol(), getClientName(), getContactNumber(), getStatus(), getProblem(), getTurnsOn(), getScreenWorking(), getTouchWorking(), getChargingWorking(), getPhysicalDamage(), isWetDevice(), getPaymentMethod(), getObservations(), getBudgetAmount(), getReceivedAt(), getDeliveredAt());
     }
 }

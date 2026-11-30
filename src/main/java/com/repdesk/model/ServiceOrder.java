@@ -1,6 +1,7 @@
 package com.repdesk.model;
 
 import com.fasterxml.jackson.annotation.JsonFormat;
+import com.repdesk.enums.PaymentMethod;
 import com.repdesk.enums.ServiceOrderStatus;
 import jakarta.persistence.*;
 import org.springframework.data.annotation.LastModifiedDate;
@@ -9,6 +10,8 @@ import org.springframework.data.jpa.domain.support.AuditingEntityListener;
 import java.io.Serializable;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Objects;
 
 @Entity
@@ -25,7 +28,7 @@ public class ServiceOrder implements Serializable {
     @Column(nullable = false, unique = true, length = 30)
     private String protocol;
 
-    @Column(nullable = false,length = 100)
+    @Column(nullable = false, length = 100)
     private String clientName;
 
     @Column(length = 100)
@@ -49,6 +52,10 @@ public class ServiceOrder implements Serializable {
     private Boolean physicalDamage;
 
     private boolean wetDevice;
+
+    private PaymentMethod paymentMethod;
+
+    private String observations;
 
     @Column(precision = 10, scale = 2)
     private BigDecimal budgetAmount;
@@ -168,6 +175,22 @@ public class ServiceOrder implements Serializable {
         this.wetDevice = wetDevice;
     }
 
+    public PaymentMethod getPaymentMethod() {
+        return paymentMethod;
+    }
+
+    public void setPaymentMethod(PaymentMethod paymentMethod) {
+        this.paymentMethod = paymentMethod;
+    }
+
+    public String getObservations() {
+        return observations;
+    }
+
+    public void setObservations(String observations) {
+        this.observations = observations;
+    }
+
     public BigDecimal getBudgetAmount() {
         return budgetAmount;
     }
@@ -211,11 +234,11 @@ public class ServiceOrder implements Serializable {
     @Override
     public boolean equals(Object o) {
         if (!(o instanceof ServiceOrder that)) return false;
-        return isWetDevice() == that.isWetDevice() && Objects.equals(getId(), that.getId()) && Objects.equals(getProtocol(), that.getProtocol()) && Objects.equals(getClientName(), that.getClientName()) && Objects.equals(getContactNumber(), that.getContactNumber()) && getStatus() == that.getStatus() && Objects.equals(getProblem(), that.getProblem()) && Objects.equals(getTurnsOn(), that.getTurnsOn()) && Objects.equals(getScreenWorking(), that.getScreenWorking()) && Objects.equals(getTouchWorking(), that.getTouchWorking()) && Objects.equals(getChargingWorking(), that.getChargingWorking()) && Objects.equals(getPhysicalDamage(), that.getPhysicalDamage()) && Objects.equals(getBudgetAmount(), that.getBudgetAmount()) && Objects.equals(getReceivedAt(), that.getReceivedAt()) && Objects.equals(getEstimatedCompletionTime(), that.getEstimatedCompletionTime()) && Objects.equals(getDeliveredAt(), that.getDeliveredAt()) && Objects.equals(getUpdatedAt(), that.getUpdatedAt());
+        return isWetDevice() == that.isWetDevice() && Objects.equals(getId(), that.getId()) && Objects.equals(getProtocol(), that.getProtocol()) && Objects.equals(getClientName(), that.getClientName()) && Objects.equals(getContactNumber(), that.getContactNumber()) && getStatus() == that.getStatus() && Objects.equals(getProblem(), that.getProblem()) && Objects.equals(getTurnsOn(), that.getTurnsOn()) && Objects.equals(getScreenWorking(), that.getScreenWorking()) && Objects.equals(getTouchWorking(), that.getTouchWorking()) && Objects.equals(getChargingWorking(), that.getChargingWorking()) && Objects.equals(getPhysicalDamage(), that.getPhysicalDamage()) && getPaymentMethod() == that.getPaymentMethod() && Objects.equals(getObservations(), that.getObservations()) && Objects.equals(getBudgetAmount(), that.getBudgetAmount()) && Objects.equals(getReceivedAt(), that.getReceivedAt()) && Objects.equals(getEstimatedCompletionTime(), that.getEstimatedCompletionTime()) && Objects.equals(getDeliveredAt(), that.getDeliveredAt()) && Objects.equals(getUpdatedAt(), that.getUpdatedAt());
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(getId(), getProtocol(), getClientName(), getContactNumber(), getStatus(), getProblem(), getTurnsOn(), getScreenWorking(), getTouchWorking(), getChargingWorking(), getPhysicalDamage(), isWetDevice(), getBudgetAmount(), getReceivedAt(), getEstimatedCompletionTime(), getDeliveredAt(), getUpdatedAt());
+        return Objects.hash(getId(), getProtocol(), getClientName(), getContactNumber(), getStatus(), getProblem(), getTurnsOn(), getScreenWorking(), getTouchWorking(), getChargingWorking(), getPhysicalDamage(), isWetDevice(), getPaymentMethod(), getObservations(), getBudgetAmount(), getReceivedAt(), getEstimatedCompletionTime(), getDeliveredAt(), getUpdatedAt());
     }
 }
