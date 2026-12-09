@@ -53,7 +53,20 @@ public class ServiceOrder implements Serializable {
 
     private boolean wetDevice;
 
+    @Enumerated(EnumType.STRING)
+    @Column(length = 20)
     private PaymentMethod paymentMethod;
+
+    @Column(precision = 10, scale = 2)
+    private BigDecimal paymentAmount;
+
+    // Segunda forma de pagamento
+    @Enumerated(EnumType.STRING)
+    @Column(length = 20)
+    private PaymentMethod secondPaymentMethod;
+
+    @Column(precision = 10, scale = 2)
+    private BigDecimal secondPaymentAmount;
 
     private String observations;
 
@@ -62,7 +75,7 @@ public class ServiceOrder implements Serializable {
 
     //Data de recebimento
     @JsonFormat(pattern = "dd/MM/yyyy HH:mm")
-    private LocalDateTime receivedAt;
+    private LocalDateTime deviceReceivedOn;
 
     @Column(length = 100)
     private String estimatedCompletionTime;
@@ -183,6 +196,30 @@ public class ServiceOrder implements Serializable {
         this.paymentMethod = paymentMethod;
     }
 
+    public BigDecimal getPaymentAmount() {
+        return paymentAmount;
+    }
+
+    public void setPaymentAmount(BigDecimal paymentAmount) {
+        this.paymentAmount = paymentAmount;
+    }
+
+    public PaymentMethod getSecondPaymentMethod() {
+        return secondPaymentMethod;
+    }
+
+    public void setSecondPaymentMethod(PaymentMethod secondPaymentMethod) {
+        this.secondPaymentMethod = secondPaymentMethod;
+    }
+
+    public BigDecimal getSecondPaymentAmount() {
+        return secondPaymentAmount;
+    }
+
+    public void setSecondPaymentAmount(BigDecimal secondPaymentAmount) {
+        this.secondPaymentAmount = secondPaymentAmount;
+    }
+
     public String getObservations() {
         return observations;
     }
@@ -199,12 +236,12 @@ public class ServiceOrder implements Serializable {
         this.budgetAmount = budgetAmount;
     }
 
-    public LocalDateTime getReceivedAt() {
-        return receivedAt;
+    public LocalDateTime getDeviceReceivedOn() {
+        return deviceReceivedOn;
     }
 
-    public void setReceivedAt(LocalDateTime receivedAt) {
-        this.receivedAt = receivedAt;
+    public void setDeviceReceivedOn(LocalDateTime deviceReceivedOn) {
+        this.deviceReceivedOn = deviceReceivedOn;
     }
 
     public String getEstimatedCompletionTime() {
@@ -234,11 +271,11 @@ public class ServiceOrder implements Serializable {
     @Override
     public boolean equals(Object o) {
         if (!(o instanceof ServiceOrder that)) return false;
-        return isWetDevice() == that.isWetDevice() && Objects.equals(getId(), that.getId()) && Objects.equals(getProtocol(), that.getProtocol()) && Objects.equals(getClientName(), that.getClientName()) && Objects.equals(getContactNumber(), that.getContactNumber()) && getStatus() == that.getStatus() && Objects.equals(getProblem(), that.getProblem()) && Objects.equals(getTurnsOn(), that.getTurnsOn()) && Objects.equals(getScreenWorking(), that.getScreenWorking()) && Objects.equals(getTouchWorking(), that.getTouchWorking()) && Objects.equals(getChargingWorking(), that.getChargingWorking()) && Objects.equals(getPhysicalDamage(), that.getPhysicalDamage()) && getPaymentMethod() == that.getPaymentMethod() && Objects.equals(getObservations(), that.getObservations()) && Objects.equals(getBudgetAmount(), that.getBudgetAmount()) && Objects.equals(getReceivedAt(), that.getReceivedAt()) && Objects.equals(getEstimatedCompletionTime(), that.getEstimatedCompletionTime()) && Objects.equals(getDeliveredAt(), that.getDeliveredAt()) && Objects.equals(getUpdatedAt(), that.getUpdatedAt());
+        return isWetDevice() == that.isWetDevice() && Objects.equals(getId(), that.getId()) && Objects.equals(getProtocol(), that.getProtocol()) && Objects.equals(getClientName(), that.getClientName()) && Objects.equals(getContactNumber(), that.getContactNumber()) && getStatus() == that.getStatus() && Objects.equals(getProblem(), that.getProblem()) && Objects.equals(getTurnsOn(), that.getTurnsOn()) && Objects.equals(getScreenWorking(), that.getScreenWorking()) && Objects.equals(getTouchWorking(), that.getTouchWorking()) && Objects.equals(getChargingWorking(), that.getChargingWorking()) && Objects.equals(getPhysicalDamage(), that.getPhysicalDamage()) && getPaymentMethod() == that.getPaymentMethod() && Objects.equals(getPaymentAmount(), that.getPaymentAmount()) && getSecondPaymentMethod() == that.getSecondPaymentMethod() && Objects.equals(getSecondPaymentAmount(), that.getSecondPaymentAmount()) && Objects.equals(getObservations(), that.getObservations()) && Objects.equals(getBudgetAmount(), that.getBudgetAmount()) && Objects.equals(getDeviceReceivedOn(), that.getDeviceReceivedOn()) && Objects.equals(getEstimatedCompletionTime(), that.getEstimatedCompletionTime()) && Objects.equals(getDeliveredAt(), that.getDeliveredAt()) && Objects.equals(getUpdatedAt(), that.getUpdatedAt());
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(getId(), getProtocol(), getClientName(), getContactNumber(), getStatus(), getProblem(), getTurnsOn(), getScreenWorking(), getTouchWorking(), getChargingWorking(), getPhysicalDamage(), isWetDevice(), getPaymentMethod(), getObservations(), getBudgetAmount(), getReceivedAt(), getEstimatedCompletionTime(), getDeliveredAt(), getUpdatedAt());
+        return Objects.hash(getId(), getProtocol(), getClientName(), getContactNumber(), getStatus(), getProblem(), getTurnsOn(), getScreenWorking(), getTouchWorking(), getChargingWorking(), getPhysicalDamage(), isWetDevice(), getPaymentMethod(), getPaymentAmount(), getSecondPaymentMethod(), getSecondPaymentAmount(), getObservations(), getBudgetAmount(), getDeviceReceivedOn(), getEstimatedCompletionTime(), getDeliveredAt(), getUpdatedAt());
     }
 }

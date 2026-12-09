@@ -10,13 +10,13 @@ public class ServiceOrderMapper {
     public ServiceOrderDTO convertEntityToDTO(ServiceOrder serviceOrder) {
 
         ServiceOrderDTO dto = new ServiceOrderDTO();
+
         dto.setId(serviceOrder.getId());
         dto.setProtocol(serviceOrder.getProtocol());
         dto.setClientName(serviceOrder.getClientName());
         dto.setContactNumber(serviceOrder.getContactNumber());
         dto.setStatus(serviceOrder.getStatus());
         dto.setProblem(serviceOrder.getProblem());
-        dto.setBudgetAmount(serviceOrder.getBudgetAmount());
 
         dto.setTurnsOn(serviceOrder.getTurnsOn());
         dto.setScreenWorking(serviceOrder.getScreenWorking());
@@ -24,13 +24,24 @@ public class ServiceOrderMapper {
         dto.setChargingWorking(serviceOrder.getChargingWorking());
         dto.setPhysicalDamage(serviceOrder.getPhysicalDamage());
         dto.setWetDevice(serviceOrder.isWetDevice());
-        dto.setReceivedAt(serviceOrder.getReceivedAt());
+
+        // Pagamentos
+        dto.setBudgetAmount(serviceOrder.getBudgetAmount());
+        dto.setPaymentMethod(serviceOrder.getPaymentMethod());
+        dto.setPaymentAmount(serviceOrder.getPaymentAmount());
+        dto.setSecondPaymentMethod(serviceOrder.getSecondPaymentMethod());
+        dto.setSecondPaymentAmount(serviceOrder.getSecondPaymentAmount());
+
+        dto.setObservations(serviceOrder.getObservations());
+
+        // Datas
+        dto.setDeviceReceivedOn(serviceOrder.getDeviceReceivedOn());
         dto.setDeliveredAt(serviceOrder.getDeliveredAt());
 
         return dto;
     }
 
-    public ServiceOrder convertDTOtoEntity(ServiceOrderDTO dto){
+    public ServiceOrder convertDTOtoEntity(ServiceOrderDTO dto) {
 
         ServiceOrder entity = new ServiceOrder();
 
@@ -40,7 +51,6 @@ public class ServiceOrderMapper {
         entity.setContactNumber(dto.getContactNumber());
         entity.setStatus(dto.getStatus());
         entity.setProblem(dto.getProblem());
-        entity.setBudgetAmount(dto.getBudgetAmount());
 
         entity.setTurnsOn(dto.getTurnsOn());
         entity.setScreenWorking(dto.getScreenWorking());
@@ -48,7 +58,18 @@ public class ServiceOrderMapper {
         entity.setChargingWorking(dto.getChargingWorking());
         entity.setPhysicalDamage(dto.getPhysicalDamage());
         entity.setWetDevice(dto.isWetDevice());
-        entity.setBudgetAmount(dto.getBudgetAmount());
+
+        // Pagamentos
+        dto.setBudgetAmount(dto.getBudgetAmount());
+        entity.setPaymentMethod(dto.getPaymentMethod());
+        entity.setPaymentAmount(dto.getPaymentAmount());
+        entity.setSecondPaymentMethod(dto.getSecondPaymentMethod());
+        entity.setSecondPaymentAmount(dto.getSecondPaymentAmount());
+
+        entity.setObservations(dto.getObservations());
+
+        // Datas
+        entity.setDeviceReceivedOn(dto.getDeviceReceivedOn());
         entity.setDeliveredAt(dto.getDeliveredAt());
 
         return entity;

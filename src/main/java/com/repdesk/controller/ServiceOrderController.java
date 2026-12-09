@@ -3,8 +3,12 @@ package com.repdesk.controller;
 import com.repdesk.data.dto.v1.ServiceOrderDTO;
 import com.repdesk.service.ServiceOrderService;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.MediaType;
 import org.springframework.web.bind.annotation.*;
+
+import java.time.LocalDate;
+import java.util.List;
 
 
 @RestController
@@ -14,7 +18,7 @@ public class ServiceOrderController {
     @Autowired
     private ServiceOrderService service;
 
-    @PostMapping(produces = MediaType.APPLICATION_JSON_VALUE,consumes = MediaType.APPLICATION_JSON_VALUE)
+    @PostMapping(produces = MediaType.APPLICATION_JSON_VALUE, consumes = MediaType.APPLICATION_JSON_VALUE)
     public ServiceOrderDTO create(@RequestBody ServiceOrderDTO serviceOrder) {
 
         return service.createServiceOrder(serviceOrder);
@@ -22,9 +26,19 @@ public class ServiceOrderController {
     }
 
     @GetMapping(value = "/{id}", produces = MediaType.APPLICATION_JSON_VALUE)
-    public ServiceOrderDTO findById(@PathVariable("id") Long id){
+    public ServiceOrderDTO findById(@PathVariable("id") Long id) {
 
         return service.findServiceOrderById(id);
     }
+
+    @GetMapping(value = "/date", produces = MediaType.APPLICATION_JSON_VALUE)
+    public List<ServiceOrderDTO> findOrderByDate(
+            @RequestParam
+            @DateTimeFormat(pattern = "dd-MM-yyyy")
+            LocalDate date) {
+
+        return service.findServiceOrdersByDate(date);
+    }
+
 
 }

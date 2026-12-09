@@ -13,10 +13,13 @@ import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
+import java.util.List;
 import java.util.UUID;
-import  static com.repdesk.mapper.ObjectMapper.*;
+
+import static com.repdesk.mapper.ObjectMapper.*;
 
 @Service
 public class ServiceOrderService {
@@ -36,22 +39,38 @@ public class ServiceOrderService {
 
         entity.setProtocol(generateProtocol());
         entity.setStatus(ServiceOrderStatus.RECEIVED);
-        entity.setReceivedAt(LocalDateTime.now());
+        entity.setDeviceReceivedOn(LocalDateTime.now());
 
         var savedEntity = repository.save(entity);
 
         return parseObjetct(savedEntity, ServiceOrderDTO.class);
     }
 
-    public ServiceOrderDTO findServiceOrderById(Long id){
+    public ServiceOrderDTO findServiceOrderById(Long id) {
         logger.info("Finding one service order");
 
         var entity = repository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Service order not found"));
 
 
-        return parseObjetct(entity,ServiceOrderDTO.class);
+        return parseObjetct(entity, ServiceOrderDTO.class);
 
+    }
+
+    public List<ServiceOrderDTO> findAllServices() {
+        logger.info("Finding all service order");
+
+        return parseListObjetct(repository.findAll(), ServiceOrderDTO.class);
+    }
+
+    public List<ServiceOrderDTO> findServiceOrdersByDate(LocalDate date) {
+        LocalDateTime start = date.atStartOfDay();
+        LocalDateTime end = date.plusDays(1).atStartOfDay();
+
+        return repository.findByDeviceReceivedOnGreaterThanEqualAndDeviceReceivedOnLessThan(start, end)
+                .stream()
+                .map(order -> parseObjetct(order, ServiceOrderDTO.class))
+                .toList();
     }
 
     private String generateProtocol() {

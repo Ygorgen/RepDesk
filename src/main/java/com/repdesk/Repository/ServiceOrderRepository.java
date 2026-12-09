@@ -4,8 +4,16 @@ import com.repdesk.model.ServiceOrder;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
 
+import java.time.LocalDateTime;
+import java.util.List;
+
 @Repository
 public interface ServiceOrderRepository extends JpaRepository<ServiceOrder,Long> {
 
     boolean existsByProtocol(String protocol);
+
+    List<ServiceOrder> findByDeviceReceivedOnGreaterThanEqualAndDeviceReceivedOnLessThan(
+            LocalDateTime start,
+            LocalDateTime end
+    );
 }

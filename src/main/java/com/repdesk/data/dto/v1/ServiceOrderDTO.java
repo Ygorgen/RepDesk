@@ -14,7 +14,14 @@ import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
-@JsonPropertyOrder({"id","clientName","protocol","contactNumber","status","problem","budgetAmount","receivedAt","receivedAt"})
+
+@JsonPropertyOrder(
+        {
+                "id", "clientName", "protocol", "contactNumber", "status", "problem", "turnsOn",
+                "screenWorking", "touchWorking", "chargingWorking", "physicalDamage", "wetDevice", "observations","budgetAmount",
+                "paymentMethod", "paymentAmount", "secondPaymentMethod", "secondPaymentAmount", "receivedAt", "deliveredAt"
+        })
+@JsonInclude(JsonInclude.Include.NON_NULL)
 public class ServiceOrderDTO implements Serializable {
 
     private static final long serialVersionUID = 1L;
@@ -25,12 +32,10 @@ public class ServiceOrderDTO implements Serializable {
 
     private String clientName;
 
-    @JsonInclude(JsonInclude.Include.NON_NULL)
     private String contactNumber;
 
     private ServiceOrderStatus status;
 
-    @JsonInclude(JsonInclude.Include.NON_NULL)
     private String problem;
 
     private Boolean turnsOn;
@@ -45,19 +50,24 @@ public class ServiceOrderDTO implements Serializable {
 
     private boolean wetDevice;
 
-    private PaymentMethod paymentMethod;
-
     private String observations;
 
-    @JsonInclude(JsonInclude.Include.NON_NULL)
+    private PaymentMethod paymentMethod;
+    private BigDecimal paymentAmount;
+
+    private PaymentMethod secondPaymentMethod;
+    private BigDecimal secondPaymentAmount;
+
+    @Column(precision = 10, scale = 2)
     private BigDecimal budgetAmount;
 
-    //Data de recebimento
+    private String estimatedCompletionTime;
+
+    //Data de recebimento do aparelho
     @JsonFormat(pattern = "dd/MM/yyyy HH:mm")
-    private LocalDateTime receivedAt;
+    private LocalDateTime deviceReceivedOn;
 
     //Data de entrega
-    @JsonInclude(JsonInclude.Include.NON_NULL)
     @JsonFormat(pattern = "dd/MM/yyyy HH:mm")
     private LocalDateTime deliveredAt;
 
@@ -160,6 +170,14 @@ public class ServiceOrderDTO implements Serializable {
         this.wetDevice = wetDevice;
     }
 
+    public String getObservations() {
+        return observations;
+    }
+
+    public void setObservations(String observations) {
+        this.observations = observations;
+    }
+
     public PaymentMethod getPaymentMethod() {
         return paymentMethod;
     }
@@ -168,12 +186,28 @@ public class ServiceOrderDTO implements Serializable {
         this.paymentMethod = paymentMethod;
     }
 
-    public String getObservations() {
-        return observations;
+    public BigDecimal getPaymentAmount() {
+        return paymentAmount;
     }
 
-    public void setObservations(String observations) {
-        this.observations = observations;
+    public void setPaymentAmount(BigDecimal paymentAmount) {
+        this.paymentAmount = paymentAmount;
+    }
+
+    public PaymentMethod getSecondPaymentMethod() {
+        return secondPaymentMethod;
+    }
+
+    public void setSecondPaymentMethod(PaymentMethod secondPaymentMethod) {
+        this.secondPaymentMethod = secondPaymentMethod;
+    }
+
+    public BigDecimal getSecondPaymentAmount() {
+        return secondPaymentAmount;
+    }
+
+    public void setSecondPaymentAmount(BigDecimal secondPaymentAmount) {
+        this.secondPaymentAmount = secondPaymentAmount;
     }
 
     public BigDecimal getBudgetAmount() {
@@ -184,12 +218,20 @@ public class ServiceOrderDTO implements Serializable {
         this.budgetAmount = budgetAmount;
     }
 
-    public LocalDateTime getReceivedAt() {
-        return receivedAt;
+    public String getEstimatedCompletionTime() {
+        return estimatedCompletionTime;
     }
 
-    public void setReceivedAt(LocalDateTime receivedAt) {
-        this.receivedAt = receivedAt;
+    public void setEstimatedCompletionTime(String estimatedCompletionTime) {
+        this.estimatedCompletionTime = estimatedCompletionTime;
+    }
+
+    public LocalDateTime getDeviceReceivedOn() {
+        return deviceReceivedOn;
+    }
+
+    public void setDeviceReceivedOn(LocalDateTime deviceReceivedOn) {
+        this.deviceReceivedOn = deviceReceivedOn;
     }
 
     public LocalDateTime getDeliveredAt() {
@@ -198,16 +240,5 @@ public class ServiceOrderDTO implements Serializable {
 
     public void setDeliveredAt(LocalDateTime deliveredAt) {
         this.deliveredAt = deliveredAt;
-    }
-
-    @Override
-    public boolean equals(Object o) {
-        if (!(o instanceof ServiceOrderDTO dto)) return false;
-        return isWetDevice() == dto.isWetDevice() && Objects.equals(getId(), dto.getId()) && Objects.equals(getProtocol(), dto.getProtocol()) && Objects.equals(getClientName(), dto.getClientName()) && Objects.equals(getContactNumber(), dto.getContactNumber()) && getStatus() == dto.getStatus() && Objects.equals(getProblem(), dto.getProblem()) && Objects.equals(getTurnsOn(), dto.getTurnsOn()) && Objects.equals(getScreenWorking(), dto.getScreenWorking()) && Objects.equals(getTouchWorking(), dto.getTouchWorking()) && Objects.equals(getChargingWorking(), dto.getChargingWorking()) && Objects.equals(getPhysicalDamage(), dto.getPhysicalDamage()) && getPaymentMethod() == dto.getPaymentMethod() && Objects.equals(getObservations(), dto.getObservations()) && Objects.equals(getBudgetAmount(), dto.getBudgetAmount()) && Objects.equals(getReceivedAt(), dto.getReceivedAt()) && Objects.equals(getDeliveredAt(), dto.getDeliveredAt());
-    }
-
-    @Override
-    public int hashCode() {
-        return Objects.hash(getId(), getProtocol(), getClientName(), getContactNumber(), getStatus(), getProblem(), getTurnsOn(), getScreenWorking(), getTouchWorking(), getChargingWorking(), getPhysicalDamage(), isWetDevice(), getPaymentMethod(), getObservations(), getBudgetAmount(), getReceivedAt(), getDeliveredAt());
     }
 }
