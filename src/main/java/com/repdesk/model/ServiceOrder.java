@@ -1,6 +1,7 @@
 package com.repdesk.model;
 
 import com.fasterxml.jackson.annotation.JsonFormat;
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.repdesk.enums.PaymentMethod;
 import com.repdesk.enums.ServiceOrderStatus;
 import jakarta.persistence.*;

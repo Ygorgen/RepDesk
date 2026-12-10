@@ -15,6 +15,7 @@ import org.springframework.stereotype.Service;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.time.YearMonth;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
 import java.util.UUID;
@@ -64,8 +65,23 @@ public class ServiceOrderService {
     }
 
     public List<ServiceOrderDTO> findServiceOrdersByDate(LocalDate date) {
+        logger.info("Finding service order per day");
+
         LocalDateTime start = date.atStartOfDay();
         LocalDateTime end = date.plusDays(1).atStartOfDay();
+
+
+        return repository.findByDeviceReceivedOnGreaterThanEqualAndDeviceReceivedOnLessThan(start, end)
+                .stream()
+                .map(order -> parseObjetct(order, ServiceOrderDTO.class))
+                .toList();
+    }
+
+    public List<ServiceOrderDTO> findServiceOrdersByMonth(YearMonth month) {
+        logger.info("Finding service orders for month: {}", month);
+
+        LocalDateTime start = month.atDay(1).atStartOfDay();
+        LocalDateTime end = month.plusMonths(1).atDay(1).atStartOfDay();
 
         return repository.findByDeviceReceivedOnGreaterThanEqualAndDeviceReceivedOnLessThan(start, end)
                 .stream()

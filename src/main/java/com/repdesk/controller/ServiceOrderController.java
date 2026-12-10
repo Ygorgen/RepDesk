@@ -5,9 +5,11 @@ import com.repdesk.service.ServiceOrderService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.time.LocalDate;
+import java.time.YearMonth;
 import java.util.List;
 
 
@@ -25,6 +27,12 @@ public class ServiceOrderController {
 
     }
 
+    @GetMapping
+    public ResponseEntity<List<ServiceOrderDTO>> findAllServices() {
+        List<ServiceOrderDTO> services = service.findAllServices();
+        return ResponseEntity.ok(services);
+    }
+
     @GetMapping(value = "/{id}", produces = MediaType.APPLICATION_JSON_VALUE)
     public ServiceOrderDTO findById(@PathVariable("id") Long id) {
 
@@ -40,5 +48,13 @@ public class ServiceOrderController {
         return service.findServiceOrdersByDate(date);
     }
 
+    @GetMapping(value = "/month", produces = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<List<ServiceOrderDTO>> findOrderByMonth(
+            @RequestParam
+            @DateTimeFormat(pattern = "MM-yyyy")
+            YearMonth month) {
+
+        return ResponseEntity.ok(service.findServiceOrdersByMonth(month));
+    }
 
 }
