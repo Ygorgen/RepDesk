@@ -12,7 +12,7 @@ spring:
     enabled: false
 
   jpa:
-    database-platform: org.hibernate.dialect.MySQLDialect # <-- Adicione esta linha
+    database-platform: org.hibernate.dialect.MySQLDialect
     hibernate:
       ddl-auto: none
     show-sql: false

@@ -2,6 +2,7 @@ package com.repdesk.service;
 
 import com.repdesk.Repository.ServiceOrderRepository;
 import com.repdesk.controller.TestLogControler;
+import com.repdesk.data.dto.v1.PublicServiceOrderDTO;
 import com.repdesk.data.dto.v1.ServiceOrderDTO;
 import com.repdesk.enums.ServiceOrderStatus;
 import com.repdesk.exception.ResourceNotFoundException;
@@ -28,9 +29,6 @@ public class ServiceOrderService {
 
     @Autowired
     ServiceOrderRepository repository;
-
-    @Autowired
-    ServiceOrderMapper converter;
 
     @Transactional
     public ServiceOrderDTO createServiceOrder(ServiceOrderDTO dto) {
@@ -89,6 +87,62 @@ public class ServiceOrderService {
                 .toList();
     }
 
+    public ServiceOrderDTO findServiceOrderByProtocol(String protocol) {
+        logger.info("Finding service order by protocol");
+
+        var entity = repository.findByProtocol(protocol)
+                .orElseThrow(() -> new ResourceNotFoundException("Service order not found"));
+
+        return parseObjetct(entity, ServiceOrderDTO.class);
+    }
+
+    public ServiceOrderDTO updateOrder(ServiceOrderDTO serviceOrder) {
+        logger.info("Updating a service order ");
+
+        ServiceOrder entity = repository.findByProtocol(serviceOrder.getProtocol())
+                .orElseThrow(() -> new ResourceNotFoundException("No service order for this protocol"));
+
+        entity.setClientName(serviceOrder.getClientName());
+        entity.setContactNumber(serviceOrder.getContactNumber());
+        entity.setStatus(serviceOrder.getStatus());
+        entity.setProblem(serviceOrder.getProblem());
+        entity.setTurnsOn(serviceOrder.getTurnsOn());
+        entity.setScreenWorking(serviceOrder.getScreenWorking());
+        entity.setChargingWorking(serviceOrder.getChargingWorking());
+        entity.setTouchWorking(serviceOrder.getTouchWorking());
+        entity.setPhysicalDamage(serviceOrder.getPhysicalDamage());
+        entity.setWetDevice(serviceOrder.isWetDevice());
+        entity.setObservations(serviceOrder.getObservations());
+        entity.setBudgetAmount(serviceOrder.getBudgetAmount());
+        entity.setPaymentMethod(serviceOrder.getPaymentMethod());
+        entity.setPaymentAmount(serviceOrder.getPaymentAmount());
+        entity.setSecondPaymentMethod(serviceOrder.getSecondPaymentMethod());
+        entity.setSecondPaymentAmount(serviceOrder.getSecondPaymentAmount());
+        entity.setDeviceReceivedOn(serviceOrder.getDeviceReceivedOn());
+        entity.setDeliveredAt(serviceOrder.getDeliveredAt());
+
+        return parseObjetct(repository.save(entity), ServiceOrderDTO.class);
+    }
+
+    public void deleteOrder(String protocol) {
+
+        logger.info("Deleting a service order");
+
+        ServiceOrder entity = repository.findByProtocol(protocol)
+                .orElseThrow(() -> new ResourceNotFoundException(
+                        "No service order for this protocol"));
+
+        repository.delete(entity);
+    }
+
+    public PublicServiceOrderDTO findPublicByProtocol(String protocol) {
+
+        ServiceOrderDTO dto = findServiceOrderByProtocol(protocol);
+
+        return parseObjetct(dto, PublicServiceOrderDTO.class);
+    }
+
+
     private String generateProtocol() {
         String date = LocalDateTime.now()
                 .format(DateTimeFormatter.ofPattern("ddMMyyyy"));
@@ -104,4 +158,5 @@ public class ServiceOrderService {
         } while (repository.existsByProtocol(protocol));
         return protocol;
     }
+
 }

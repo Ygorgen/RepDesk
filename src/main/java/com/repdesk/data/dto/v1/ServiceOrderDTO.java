@@ -19,7 +19,7 @@ import java.util.Objects;
         {
                 "id", "clientName", "protocol", "contactNumber", "status", "problem", "turnsOn",
                 "screenWorking", "touchWorking", "chargingWorking", "physicalDamage", "wetDevice", "observations","budgetAmount",
-                "paymentMethod", "paymentAmount", "secondPaymentMethod", "secondPaymentAmount", "receivedAt", "deliveredAt"
+                "paymentMethod", "paymentAmount", "secondPaymentMethod", "secondPaymentAmount", "deviceReceivedOn", "deliveredAt"
         })
 @JsonInclude(JsonInclude.Include.NON_NULL)
 public class ServiceOrderDTO implements Serializable {

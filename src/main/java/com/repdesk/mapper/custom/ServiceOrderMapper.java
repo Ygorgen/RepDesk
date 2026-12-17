@@ -12,7 +12,6 @@ public class ServiceOrderMapper {
         ServiceOrderDTO dto = new ServiceOrderDTO();
 
         dto.setId(serviceOrder.getId());
-        dto.setProtocol(serviceOrder.getProtocol());
         dto.setClientName(serviceOrder.getClientName());
         dto.setContactNumber(serviceOrder.getContactNumber());
         dto.setStatus(serviceOrder.getStatus());

@@ -27,7 +27,7 @@ public class ServiceOrderController {
 
     }
 
-    @GetMapping
+    @GetMapping("/all")
     public ResponseEntity<List<ServiceOrderDTO>> findAllServices() {
         List<ServiceOrderDTO> services = service.findAllServices();
         return ResponseEntity.ok(services);
@@ -55,6 +55,24 @@ public class ServiceOrderController {
             YearMonth month) {
 
         return ResponseEntity.ok(service.findServiceOrdersByMonth(month));
+    }
+    @GetMapping(value = "/protocol/{protocol}", produces = MediaType.APPLICATION_JSON_VALUE)
+    public ServiceOrderDTO findByProtocol(@PathVariable String protocol) {
+        return service.findServiceOrderByProtocol(protocol);
+    }
+
+    @PutMapping(consumes = MediaType.APPLICATION_JSON_VALUE,
+            produces = MediaType.APPLICATION_JSON_VALUE)
+    public ServiceOrderDTO updateOrder(@RequestBody ServiceOrderDTO serviceOrder) {
+        return service.updateOrder(serviceOrder);
+    }
+
+    @DeleteMapping("/{protocol}")
+    public ResponseEntity<Void> deleteOrder(@PathVariable String protocol) {
+
+        service.deleteOrder(protocol);
+
+        return ResponseEntity.noContent().build();
     }
 
 }

@@ -17,4 +17,6 @@ public interface ServiceOrderRepository extends JpaRepository<ServiceOrder,Long>
             LocalDateTime start,
             LocalDateTime end
     );
+
+    Optional<ServiceOrder> findByProtocol(String protocol);
 }
