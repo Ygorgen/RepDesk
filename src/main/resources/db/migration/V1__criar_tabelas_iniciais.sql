@@ -24,4 +24,4 @@ CREATE TABLE `service_orders` (
                                   `device_received_on` datetime(6) DEFAULT NULL,
                                   PRIMARY KEY (`id`),
                                   UNIQUE KEY `UKlk1gbjjrpa27munus35c0byre` (`protocol`)
-) ENGINE=InnoDB AUTO_INCREMENT=11 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;

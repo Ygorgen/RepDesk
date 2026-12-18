@@ -109,7 +109,7 @@ public class InternalServiceService {
 
         YearMonth yearMonth = YearMonth.parse(
                 month,
-                DateTimeFormatter.ofPattern("MM-uuuu")
+                DateTimeFormatter.ofPattern("MM-yyyy")
         );
 
         LocalDate start = yearMonth.atDay(1);
@@ -123,7 +123,7 @@ public class InternalServiceService {
 
         LocalDate searchDate = LocalDate.parse(
                 date,
-                DateTimeFormatter.ofPattern("dd-MM-uuuu")
+                DateTimeFormatter.ofPattern("dd-MM-yyyy")
         );
 
         return repository.getDailyFinancialSummary(searchDate);

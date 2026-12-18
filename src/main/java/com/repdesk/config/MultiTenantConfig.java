@@ -2,18 +2,41 @@ package com.repdesk.config;
 
 import com.zaxxer.hikari.HikariDataSource;
 import org.flywaydb.core.Flyway;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.jdbc.datasource.lookup.AbstractRoutingDataSource;
 
 import javax.sql.DataSource;
+import java.util.Locale;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.regex.Pattern;
 
 @Configuration
 public class MultiTenantConfig {
 
-    private final Map<Object, Object> dataSources = new ConcurrentHashMap<>();
+    private static final Pattern VALID_TENANT_PATTERN = Pattern.compile("^[a-z0-9_]{2,32}$");
+
+    private final Map<Object, Object> targetDataSources = new ConcurrentHashMap<>();
+
+    @Value("${app.multitenancy.db-host:localhost}")
+    private String dbHost;
+
+    @Value("${app.multitenancy.db-port:3306}")
+    private int dbPort;
+
+    @Value("${app.multitenancy.db-prefix:repdesk_}")
+    private String dbPrefix;
+
+    @Value("${app.multitenancy.db-username:root}")
+    private String dbUsername;
+
+    @Value("${app.multitenancy.db-password:}")
+    private String dbPassword;
+
+    @Value("${app.multitenancy.db-params:useTimezone=true&serverTimezone=UTC&allowPublicKeyRetrieval=true}")
+    private String dbParams;
 
     @Bean
     public DataSource dataSource() {
@@ -22,46 +45,47 @@ public class MultiTenantConfig {
             protected Object determineCurrentLookupKey() {
                 String tenant = TenantContext.getTenant();
 
-                // Se acessar sem subdomínio (ex: apenas localhost:8080), barra na hora
-                if (tenant == null || tenant.isBlank() || tenant.equals("default")) {
-                    throw new IllegalStateException("Nenhuma loja identificada na requisição.");
+                if (tenant == null || tenant.isBlank() || "default".equals(tenant)) {
+                    throw new IllegalStateException("Nenhuma loja identificada na requisicao.");
                 }
 
-                // Se for o primeiro acesso dessa loja, conecta no banco dela e roda o Flyway
-                if (!dataSources.containsKey(tenant)) {
+                String normalizedTenant = tenant.trim().toLowerCase(Locale.ROOT);
+                if (!VALID_TENANT_PATTERN.matcher(normalizedTenant).matches()) {
+                    throw new IllegalArgumentException("Identificador de loja invalido: " + normalizedTenant);
+                }
+
+                if (!targetDataSources.containsKey(normalizedTenant)) {
                     synchronized (this) {
-                        if (!dataSources.containsKey(tenant)) {
-                            dataSources.put(tenant, createDataSourceForTenant(tenant));
-                            super.afterPropertiesSet();
+                        if (!targetDataSources.containsKey(normalizedTenant)) {
+                            targetDataSources.put(normalizedTenant, createDataSourceForTenant(normalizedTenant));
+                            setTargetDataSources(targetDataSources);
+                            afterPropertiesSet();
                         }
                     }
                 }
-                return tenant;
+                return normalizedTenant;
             }
         };
 
-        // O Spring exige um mapa inicial não-vazio ao subir; usamos um placeholder inativo (0 conexões abertas)
-        dataSources.put("placeholder", createInactivePlaceholder());
-
-        routingDataSource.setTargetDataSources(dataSources);
+        targetDataSources.put("placeholder", createInactivePlaceholder());
+        routingDataSource.setTargetDataSources(targetDataSources);
         routingDataSource.setLenientFallback(false);
         return routingDataSource;
     }
 
     private DataSource createDataSourceForTenant(String tenantId) {
-        String nomeBanco = "repdesk_" + tenantId;
+        String dbName = dbPrefix + tenantId;
+        String jdbcUrl = String.format("jdbc:mysql://%s:%d/%s?%s", dbHost, dbPort, dbName, dbParams);
 
         HikariDataSource ds = new HikariDataSource();
-        ds.setJdbcUrl("jdbc:mysql://localhost:3306/" + nomeBanco + "?useTimezone=true&serverTimezone=UTC&allowPublicKeyRetrieval=true");
-        ds.setUsername("root");
-        ds.setPassword("8363");
+        ds.setJdbcUrl(jdbcUrl);
+        ds.setUsername(dbUsername);
+        ds.setPassword(dbPassword);
         ds.setDriverClassName("com.mysql.cj.jdbc.Driver");
-
         ds.setMaximumPoolSize(3);
         ds.setMinimumIdle(0);
         ds.setIdleTimeout(60000);
 
-        // Roda o Flyway para criar/atualizar as tabelas dentro do banco da loja
         Flyway.configure()
                 .dataSource(ds)
                 .locations("classpath:db/migration")
@@ -73,12 +97,12 @@ public class MultiTenantConfig {
 
     private DataSource createInactivePlaceholder() {
         HikariDataSource ds = new HikariDataSource();
-        ds.setJdbcUrl("jdbc:mysql://localhost:3306/mysql?useTimezone=true&serverTimezone=UTC&allowPublicKeyRetrieval=true");
-        ds.setUsername("root");
-        ds.setPassword("8363");
+        ds.setJdbcUrl(String.format("jdbc:mysql://%s:%d/mysql?%s", dbHost, dbPort, dbParams));
+        ds.setUsername(dbUsername);
+        ds.setPassword(dbPassword);
         ds.setDriverClassName("com.mysql.cj.jdbc.Driver");
         ds.setMaximumPoolSize(1);
-        ds.setMinimumIdle(0); // Não abre conexão nenhuma enquanto não for usado
+        ds.setMinimumIdle(0);
         return ds;
     }
 }

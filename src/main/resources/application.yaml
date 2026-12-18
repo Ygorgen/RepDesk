@@ -1,12 +1,6 @@
 spring:
   application:
-    name: repdesk
-
-  datasource:
-    driver-class-name: com.mysql.cj.jdbc.Driver
-    url: jdbc:mysql://localhost:3306/rep-desk?useTimezone=true&serverTimezone=UTC
-    username: root
-    password: 8363
+    name: RepDesk
 
   flyway:
     enabled: false
@@ -17,3 +11,13 @@ spring:
       ddl-auto: none
     show-sql: false
     open-in-view: false
+
+app:
+  multitenancy:
+    db-host: ${REPDESK_DB_HOST:localhost}
+    db-port: ${REPDESK_DB_PORT:3306}
+    db-prefix: ${REPDESK_DB_PREFIX:repdesk_}
+    db-username: ${REPDESK_DB_USERNAME:root}
+    db-password: ${REPDESK_DB_PASSWORD:}
+    db-params: ${REPDESK_DB_PARAMS:useTimezone=true&serverTimezone=UTC&allowPublicKeyRetrieval=true}
+    allow-header-override: ${REPDESK_ALLOW_TENANT_HEADER:false}
