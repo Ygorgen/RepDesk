@@ -1,17 +1,17 @@
 package com.repdesk.service;
 
 import com.repdesk.Repository.ServiceOrderRepository;
-import com.repdesk.controller.TestLogControler;
 import com.repdesk.data.dto.v1.PublicServiceOrderDTO;
 import com.repdesk.data.dto.v1.ServiceOrderDTO;
 import com.repdesk.enums.ServiceOrderStatus;
 import com.repdesk.exception.ResourceNotFoundException;
-import com.repdesk.mapper.custom.ServiceOrderMapper;
 import com.repdesk.model.ServiceOrder;
 import jakarta.transaction.Transactional;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDate;
@@ -25,10 +25,11 @@ import static com.repdesk.mapper.ObjectMapper.*;
 
 @Service
 public class ServiceOrderService {
-    private Logger logger = LoggerFactory.getLogger(TestLogControler.class.getName());
+
+    private static final Logger logger = LoggerFactory.getLogger(ServiceOrderService.class);
 
     @Autowired
-    ServiceOrderRepository repository;
+    private ServiceOrderRepository repository;
 
     @Transactional
     public ServiceOrderDTO createServiceOrder(ServiceOrderDTO dto) {
@@ -51,15 +52,7 @@ public class ServiceOrderService {
         var entity = repository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Service order not found"));
 
-
         return parseObjetct(entity, ServiceOrderDTO.class);
-
-    }
-
-    public List<ServiceOrderDTO> findAllServices() {
-        logger.info("Finding all service order");
-
-        return parseListObjetct(repository.findAll(), ServiceOrderDTO.class);
     }
 
     public List<ServiceOrderDTO> findServiceOrdersByDate(LocalDate date) {
@@ -67,7 +60,6 @@ public class ServiceOrderService {
 
         LocalDateTime start = date.atStartOfDay();
         LocalDateTime end = date.plusDays(1).atStartOfDay();
-
 
         return repository.findByDeviceReceivedOnGreaterThanEqualAndDeviceReceivedOnLessThan(start, end)
                 .stream()
@@ -97,7 +89,7 @@ public class ServiceOrderService {
     }
 
     public ServiceOrderDTO updateOrder(ServiceOrderDTO serviceOrder) {
-        logger.info("Updating a service order ");
+        logger.info("Updating a service order");
 
         ServiceOrder entity = repository.findByProtocol(serviceOrder.getProtocol())
                 .orElseThrow(() -> new ResourceNotFoundException("No service order for this protocol"));
@@ -125,7 +117,6 @@ public class ServiceOrderService {
     }
 
     public void deleteOrder(String protocol) {
-
         logger.info("Deleting a service order");
 
         ServiceOrder entity = repository.findByProtocol(protocol)
@@ -136,12 +127,17 @@ public class ServiceOrderService {
     }
 
     public PublicServiceOrderDTO findPublicByProtocol(String protocol) {
-
         ServiceOrderDTO dto = findServiceOrderByProtocol(protocol);
 
         return parseObjetct(dto, PublicServiceOrderDTO.class);
     }
 
+    public Page<ServiceOrderDTO> findAllServices(Pageable pageable) {
+        logger.info("Finding all service orders");
+
+        return repository.findAll(pageable)
+                .map(order -> parseObjetct(order, ServiceOrderDTO.class));
+    }
 
     private String generateProtocol() {
         String date = LocalDateTime.now()
@@ -158,5 +154,4 @@ public class ServiceOrderService {
         } while (repository.existsByProtocol(protocol));
         return protocol;
     }
-
 }

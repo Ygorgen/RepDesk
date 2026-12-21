@@ -8,6 +8,10 @@ import io.swagger.v3.oas.annotations.media.Content;
 import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
@@ -41,12 +45,15 @@ public class ServiceOrderController implements ServiceOrderControllerDocs {
 
     @GetMapping(value = "/all", produces = MediaType.APPLICATION_JSON_VALUE)
     @Override
-    public ResponseEntity<List<ServiceOrderDTO>> findAllServices() {
-        List<ServiceOrderDTO> services = service.findAllServices();
-        if (services.isEmpty()) {
-            return ResponseEntity.noContent().build();
-        }
-        return ResponseEntity.ok(services);
+    public ResponseEntity<Page<ServiceOrderDTO>> findAllServices(
+            @RequestParam(value = "page", defaultValue = "0") Integer page,
+            @RequestParam(value = "size", defaultValue = "6") Integer size,
+            @RequestParam(value = "direction", defaultValue = "desc") String direction
+    ) {
+        var sortDirection = "asc".equalsIgnoreCase(direction) ? Sort.Direction.ASC : Sort.Direction.DESC;
+        Sort sort = Sort.by(sortDirection, "deviceReceivedOn").and(Sort.by(sortDirection, "id"));
+        Pageable pageable = PageRequest.of(page, size, sort);
+        return ResponseEntity.ok(service.findAllServices(pageable));
     }
 
     @GetMapping(value = "/{id}", produces = MediaType.APPLICATION_JSON_VALUE)

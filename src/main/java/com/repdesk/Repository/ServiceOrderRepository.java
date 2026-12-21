@@ -1,6 +1,8 @@
 package com.repdesk.Repository;
 
 import com.repdesk.model.ServiceOrder;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
 
@@ -20,5 +22,4 @@ public interface ServiceOrderRepository extends JpaRepository<ServiceOrder,Long>
 
     Optional<ServiceOrder> findByProtocol(String protocol);
 
-    Optional<ServiceOrder> findFirstByOrderByDeviceReceivedOnDesc();
 }

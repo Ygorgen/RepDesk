@@ -45,17 +45,16 @@ public interface ServiceOrderControllerDocs {
             )
             @RequestBody ServiceOrderDTO serviceOrder);
 
-
     @Operation(
             summary = "Find all ServiceOrders",
-            description = "Returns all registered service orders.",
+            description = "Returns a paginated list of registered service orders.",
             responses = {
                     @ApiResponse(
                             description = "Success",
                             responseCode = "200",
                             content = @Content(
                                     mediaType = MediaType.APPLICATION_JSON_VALUE,
-                                    array = @ArraySchema(schema = @Schema(implementation = ServiceOrderDTO.class))
+                                    schema = @Schema(implementation = ServiceOrderDTO.class)
                             )
                     ),
                     @ApiResponse(description = "No Content", responseCode = "204", content = @Content),
@@ -65,7 +64,11 @@ public interface ServiceOrderControllerDocs {
                     @ApiResponse(description = "Internal Server Error", responseCode = "500", content = @Content)
             }
     )
-    ResponseEntity<List<ServiceOrderDTO>> findAllServices();
+    ResponseEntity<Page<ServiceOrderDTO>> findAllServices(
+            @RequestParam(value = "page", defaultValue = "0") Integer page,
+            @RequestParam(value = "size", defaultValue = "6") Integer size,
+            @RequestParam(value = "direction", defaultValue = "desc") String direction
+    );
 
     @Operation(
             summary = "Find a specific ServiceOrder by id",
