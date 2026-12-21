@@ -10,7 +10,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 @RestController
-@RequestMapping("/api/public/service-orders")
+@RequestMapping("/api/v1/public/service-orders")
 public class PublicServiceOrderController {
 
     @Autowired

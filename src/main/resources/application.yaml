@@ -21,3 +21,8 @@ app:
     db-password: ${REPDESK_DB_PASSWORD:}
     db-params: ${REPDESK_DB_PARAMS:useTimezone=true&serverTimezone=UTC&allowPublicKeyRetrieval=true}
     allow-header-override: ${REPDESK_ALLOW_TENANT_HEADER:false}
+
+spring-doc:
+  paths-to-match: /api/**
+  swagger-ui:
+    use-root-path: true

@@ -5,6 +5,7 @@ import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonPropertyOrder;
 import com.repdesk.enums.PaymentMethod;
 import com.repdesk.enums.ServiceOrderStatus;
+import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.persistence.*;
 import org.springframework.data.annotation.LastModifiedDate;
 
@@ -18,7 +19,7 @@ import java.util.Objects;
 @JsonPropertyOrder(
         {
                 "id", "clientName", "protocol", "contactNumber", "status", "problem", "turnsOn",
-                "screenWorking", "touchWorking", "chargingWorking", "physicalDamage", "wetDevice", "observations","budgetAmount",
+                "screenWorking", "touchWorking", "chargingWorking", "physicalDamage", "wetDevice", "observations", "budgetAmount",
                 "paymentMethod", "paymentAmount", "secondPaymentMethod", "secondPaymentAmount", "deviceReceivedOn", "deliveredAt"
         })
 @JsonInclude(JsonInclude.Include.NON_NULL)
@@ -65,10 +66,12 @@ public class ServiceOrderDTO implements Serializable {
 
     //Data de recebimento do aparelho
     @JsonFormat(pattern = "dd/MM/yyyy HH:mm")
+    @Schema(type = "string", pattern = "dd/MM/yyyy HH:mm", example = "18/12/2026 18:09")
     private LocalDateTime deviceReceivedOn;
 
     //Data de entrega
     @JsonFormat(pattern = "dd/MM/yyyy HH:mm")
+    @Schema(type = "string", format = "date-time", pattern = "dd/MM/yyyy HH:mm", example = "19/12/2026 18:00")
     private LocalDateTime deliveredAt;
 
     public ServiceOrderDTO() {

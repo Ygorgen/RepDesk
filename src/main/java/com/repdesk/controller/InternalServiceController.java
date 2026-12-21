@@ -12,7 +12,7 @@ import org.springframework.web.bind.annotation.*;
 import java.util.List;
 
 @RestController
-@RequestMapping("/api/internal-services")
+@RequestMapping("/api/v1/internal-services")
 public class InternalServiceController {
 
     @Autowired

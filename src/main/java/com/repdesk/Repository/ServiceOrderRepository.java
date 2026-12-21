@@ -19,4 +19,6 @@ public interface ServiceOrderRepository extends JpaRepository<ServiceOrder,Long>
     );
 
     Optional<ServiceOrder> findByProtocol(String protocol);
+
+    Optional<ServiceOrder> findFirstByOrderByDeviceReceivedOnDesc();
 }
