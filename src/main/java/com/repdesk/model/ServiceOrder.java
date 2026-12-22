@@ -33,6 +33,9 @@ public class ServiceOrder implements Serializable {
     private String clientName;
 
     @Column(length = 100)
+    private String deviceModel;
+
+    @Column(length = 100)
     private String contactNumber;
 
     @Enumerated(EnumType.STRING)
@@ -115,6 +118,14 @@ public class ServiceOrder implements Serializable {
 
     public void setClientName(String clientName) {
         this.clientName = clientName;
+    }
+
+    public String getDeviceModel() {
+        return deviceModel;
+    }
+
+    public void setDeviceModel(String deviceModel) {
+        this.deviceModel = deviceModel;
     }
 
     public String getContactNumber() {
@@ -272,11 +283,11 @@ public class ServiceOrder implements Serializable {
     @Override
     public boolean equals(Object o) {
         if (!(o instanceof ServiceOrder that)) return false;
-        return isWetDevice() == that.isWetDevice() && Objects.equals(getId(), that.getId()) && Objects.equals(getProtocol(), that.getProtocol()) && Objects.equals(getClientName(), that.getClientName()) && Objects.equals(getContactNumber(), that.getContactNumber()) && getStatus() == that.getStatus() && Objects.equals(getProblem(), that.getProblem()) && Objects.equals(getTurnsOn(), that.getTurnsOn()) && Objects.equals(getScreenWorking(), that.getScreenWorking()) && Objects.equals(getTouchWorking(), that.getTouchWorking()) && Objects.equals(getChargingWorking(), that.getChargingWorking()) && Objects.equals(getPhysicalDamage(), that.getPhysicalDamage()) && getPaymentMethod() == that.getPaymentMethod() && Objects.equals(getPaymentAmount(), that.getPaymentAmount()) && getSecondPaymentMethod() == that.getSecondPaymentMethod() && Objects.equals(getSecondPaymentAmount(), that.getSecondPaymentAmount()) && Objects.equals(getObservations(), that.getObservations()) && Objects.equals(getBudgetAmount(), that.getBudgetAmount()) && Objects.equals(getDeviceReceivedOn(), that.getDeviceReceivedOn()) && Objects.equals(getEstimatedCompletionTime(), that.getEstimatedCompletionTime()) && Objects.equals(getDeliveredAt(), that.getDeliveredAt()) && Objects.equals(getUpdatedAt(), that.getUpdatedAt());
+        return isWetDevice() == that.isWetDevice() && Objects.equals(getId(), that.getId()) && Objects.equals(getProtocol(), that.getProtocol()) && Objects.equals(getClientName(), that.getClientName()) && Objects.equals(getDeviceModel(), that.getDeviceModel()) && Objects.equals(getContactNumber(), that.getContactNumber()) && getStatus() == that.getStatus() && Objects.equals(getProblem(), that.getProblem()) && Objects.equals(getTurnsOn(), that.getTurnsOn()) && Objects.equals(getScreenWorking(), that.getScreenWorking()) && Objects.equals(getTouchWorking(), that.getTouchWorking()) && Objects.equals(getChargingWorking(), that.getChargingWorking()) && Objects.equals(getPhysicalDamage(), that.getPhysicalDamage()) && getPaymentMethod() == that.getPaymentMethod() && Objects.equals(getPaymentAmount(), that.getPaymentAmount()) && getSecondPaymentMethod() == that.getSecondPaymentMethod() && Objects.equals(getSecondPaymentAmount(), that.getSecondPaymentAmount()) && Objects.equals(getObservations(), that.getObservations()) && Objects.equals(getBudgetAmount(), that.getBudgetAmount()) && Objects.equals(getDeviceReceivedOn(), that.getDeviceReceivedOn()) && Objects.equals(getEstimatedCompletionTime(), that.getEstimatedCompletionTime()) && Objects.equals(getDeliveredAt(), that.getDeliveredAt()) && Objects.equals(getUpdatedAt(), that.getUpdatedAt());
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(getId(), getProtocol(), getClientName(), getContactNumber(), getStatus(), getProblem(), getTurnsOn(), getScreenWorking(), getTouchWorking(), getChargingWorking(), getPhysicalDamage(), isWetDevice(), getPaymentMethod(), getPaymentAmount(), getSecondPaymentMethod(), getSecondPaymentAmount(), getObservations(), getBudgetAmount(), getDeviceReceivedOn(), getEstimatedCompletionTime(), getDeliveredAt(), getUpdatedAt());
+        return Objects.hash(getId(), getProtocol(), getClientName(), getDeviceModel(), getContactNumber(), getStatus(), getProblem(), getTurnsOn(), getScreenWorking(), getTouchWorking(), getChargingWorking(), getPhysicalDamage(), isWetDevice(), getPaymentMethod(), getPaymentAmount(), getSecondPaymentMethod(), getSecondPaymentAmount(), getObservations(), getBudgetAmount(), getDeviceReceivedOn(), getEstimatedCompletionTime(), getDeliveredAt(), getUpdatedAt());
     }
 }

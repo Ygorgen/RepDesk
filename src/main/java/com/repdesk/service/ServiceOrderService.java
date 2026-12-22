@@ -90,6 +90,7 @@ public class ServiceOrderService {
                 .orElseThrow(() -> new ResourceNotFoundException("No service order for this protocol"));
 
         entity.setClientName(serviceOrder.getClientName());
+        entity.setDeviceModel(serviceOrder.getDeviceModel());
         entity.setContactNumber(serviceOrder.getContactNumber());
         entity.setStatus(serviceOrder.getStatus());
         entity.setProblem(serviceOrder.getProblem());
@@ -109,6 +110,14 @@ public class ServiceOrderService {
         entity.setEstimatedCompletionTime(serviceOrder.getEstimatedCompletionTime());
         entity.setDeliveredAt(serviceOrder.getDeliveredAt());
 
+        return parseObjetct(repository.save(entity), ServiceOrderDTO.class);
+    }
+
+    public ServiceOrderDTO updateOrderStatus(String protocol, ServiceOrderStatus status) {
+        ServiceOrder entity = repository.findByProtocol(protocol)
+                .orElseThrow(() -> new ResourceNotFoundException("No service order for this protocol"));
+
+        entity.setStatus(status);
         return parseObjetct(repository.save(entity), ServiceOrderDTO.class);
     }
 

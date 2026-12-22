@@ -17,6 +17,7 @@ import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
+import jakarta.validation.Valid;
 import org.springframework.web.bind.annotation.*;
 
 import java.time.LocalDate;
@@ -38,7 +39,7 @@ public class ServiceOrderController implements ServiceOrderControllerDocs {
                     required = true,
                     content = @Content(schema = @Schema(implementation = ServiceOrderDTO.class))
             )
-            @RequestBody ServiceOrderDTO serviceOrder) {
+            @Valid @RequestBody ServiceOrderDTO serviceOrder) {
         ServiceOrderDTO created = service.createServiceOrder(serviceOrder);
         return ResponseEntity.status(HttpStatus.CREATED).body(created);
     }
@@ -124,8 +125,16 @@ public class ServiceOrderController implements ServiceOrderControllerDocs {
                     required = true,
                     content = @Content(schema = @Schema(implementation = ServiceOrderDTO.class))
             )
-            @RequestBody ServiceOrderDTO serviceOrder) {
+            @Valid @RequestBody ServiceOrderDTO serviceOrder) {
         return ResponseEntity.ok(service.updateOrder(serviceOrder));
+    }
+
+    @PatchMapping(value = "/{protocol}/status", consumes = MediaType.APPLICATION_JSON_VALUE,
+            produces = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<ServiceOrderDTO> updateStatus(
+            @PathVariable String protocol,
+            @Valid @RequestBody UpdateServiceOrderStatusRequest request) {
+        return ResponseEntity.ok(service.updateOrderStatus(protocol, request.status()));
     }
 
     @GetMapping(value = "/status", produces = MediaType.APPLICATION_JSON_VALUE)

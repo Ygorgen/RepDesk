@@ -21,6 +21,10 @@ app:
     db-password: ${REPDESK_DB_PASSWORD:}
     db-params: ${REPDESK_DB_PARAMS:useTimezone=true&serverTimezone=UTC&allowPublicKeyRetrieval=true}
     allow-header-override: ${REPDESK_ALLOW_TENANT_HEADER:false}
+  security:
+    jwt-secret: ${REPDESK_JWT_SECRET:}
+  cors:
+    allowed-origin-patterns: ${REPDESK_CORS_ALLOWED_ORIGIN_PATTERNS:http://*.localhost:5173,http://localhost:5173}
 
 spring-doc:
   paths-to-match: /api/**

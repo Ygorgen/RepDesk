@@ -7,6 +7,8 @@ import com.repdesk.enums.PaymentMethod;
 import com.repdesk.enums.ServiceOrderStatus;
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.persistence.*;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Size;
 import org.springframework.data.annotation.LastModifiedDate;
 
 import java.io.Serializable;
@@ -18,7 +20,7 @@ import java.util.Objects;
 
 @JsonPropertyOrder(
         {
-                "id", "clientName", "protocol", "contactNumber", "status", "problem", "turnsOn",
+                "id", "clientName", "deviceModel", "protocol", "contactNumber", "status", "problem", "turnsOn",
                 "screenWorking", "touchWorking", "chargingWorking", "physicalDamage", "wetDevice", "observations", "budgetAmount",
                 "paymentMethod", "paymentAmount", "secondPaymentMethod", "secondPaymentAmount", "deviceReceivedOn", "deliveredAt"
         })
@@ -32,6 +34,10 @@ public class ServiceOrderDTO implements Serializable {
     private String protocol;
 
     private String clientName;
+
+    @NotBlank
+    @Size(max = 100)
+    private String deviceModel;
 
     private String contactNumber;
 
@@ -99,6 +105,14 @@ public class ServiceOrderDTO implements Serializable {
 
     public void setClientName(String clientName) {
         this.clientName = clientName;
+    }
+
+    public String getDeviceModel() {
+        return deviceModel;
+    }
+
+    public void setDeviceModel(String deviceModel) {
+        this.deviceModel = deviceModel;
     }
 
     public String getContactNumber() {

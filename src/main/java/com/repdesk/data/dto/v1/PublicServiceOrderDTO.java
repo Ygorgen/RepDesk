@@ -10,6 +10,7 @@ import java.time.LocalDateTime;
 public class PublicServiceOrderDTO implements Serializable {
 
     private String protocol;
+    private String deviceModel;
     private ServiceOrderStatus status;
     private String problem;
     private Boolean turnsOn;
@@ -38,6 +39,14 @@ public class PublicServiceOrderDTO implements Serializable {
 
     public void setProtocol(String protocol) {
         this.protocol = protocol;
+    }
+
+    public String getDeviceModel() {
+        return deviceModel;
+    }
+
+    public void setDeviceModel(String deviceModel) {
+        this.deviceModel = deviceModel;
     }
 
     public ServiceOrderStatus getStatus() {
