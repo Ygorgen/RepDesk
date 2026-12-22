@@ -18,7 +18,6 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.YearMonth;
 import java.time.format.DateTimeFormatter;
-import java.util.List;
 import java.util.UUID;
 
 import static com.repdesk.mapper.ObjectMapper.*;
@@ -55,28 +54,24 @@ public class ServiceOrderService {
         return parseObjetct(entity, ServiceOrderDTO.class);
     }
 
-    public List<ServiceOrderDTO> findServiceOrdersByDate(LocalDate date) {
-        logger.info("Finding service order per day");
+    public Page<ServiceOrderDTO> findServiceOrdersByDate(LocalDate date, Pageable pageable) {
+        logger.info("Finding service order per day: {}", date);
 
         LocalDateTime start = date.atStartOfDay();
         LocalDateTime end = date.plusDays(1).atStartOfDay();
 
-        return repository.findByDeviceReceivedOnGreaterThanEqualAndDeviceReceivedOnLessThan(start, end)
-                .stream()
-                .map(order -> parseObjetct(order, ServiceOrderDTO.class))
-                .toList();
+        return repository.findByDeviceReceivedOnGreaterThanEqualAndDeviceReceivedOnLessThan(start, end, pageable)
+                .map(order -> parseObjetct(order, ServiceOrderDTO.class));
     }
 
-    public List<ServiceOrderDTO> findServiceOrdersByMonth(YearMonth month) {
+    public Page<ServiceOrderDTO> findServiceOrdersByMonth(YearMonth month, Pageable pageable) {
         logger.info("Finding service orders for month: {}", month);
 
         LocalDateTime start = month.atDay(1).atStartOfDay();
         LocalDateTime end = month.plusMonths(1).atDay(1).atStartOfDay();
 
-        return repository.findByDeviceReceivedOnGreaterThanEqualAndDeviceReceivedOnLessThan(start, end)
-                .stream()
-                .map(order -> parseObjetct(order, ServiceOrderDTO.class))
-                .toList();
+        return repository.findByDeviceReceivedOnGreaterThanEqualAndDeviceReceivedOnLessThan(start, end, pageable)
+                .map(order -> parseObjetct(order, ServiceOrderDTO.class));
     }
 
     public ServiceOrderDTO findServiceOrderByProtocol(String protocol) {
@@ -111,6 +106,7 @@ public class ServiceOrderService {
         entity.setSecondPaymentMethod(serviceOrder.getSecondPaymentMethod());
         entity.setSecondPaymentAmount(serviceOrder.getSecondPaymentAmount());
         entity.setDeviceReceivedOn(serviceOrder.getDeviceReceivedOn());
+        entity.setEstimatedCompletionTime(serviceOrder.getEstimatedCompletionTime());
         entity.setDeliveredAt(serviceOrder.getDeliveredAt());
 
         return parseObjetct(repository.save(entity), ServiceOrderDTO.class);
@@ -136,6 +132,16 @@ public class ServiceOrderService {
         logger.info("Finding all service orders");
 
         return repository.findAll(pageable)
+                .map(order -> parseObjetct(order, ServiceOrderDTO.class));
+    }
+
+    public Page<ServiceOrderDTO> findServiceOrdersByStatus(
+            ServiceOrderStatus status,
+            Pageable pageable) {
+
+        logger.info("Finding service orders by status: {}", status);
+
+        return repository.findByStatus(status, pageable)
                 .map(order -> parseObjetct(order, ServiceOrderDTO.class));
     }
 

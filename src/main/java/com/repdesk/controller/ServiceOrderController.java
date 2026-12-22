@@ -2,6 +2,7 @@ package com.repdesk.controller;
 
 import com.repdesk.controller.docs.ServiceOrderControllerDocs;
 import com.repdesk.data.dto.v1.ServiceOrderDTO;
+import com.repdesk.enums.ServiceOrderStatus;
 import com.repdesk.service.ServiceOrderService;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.media.Content;
@@ -20,7 +21,6 @@ import org.springframework.web.bind.annotation.*;
 
 import java.time.LocalDate;
 import java.time.YearMonth;
-import java.util.List;
 
 @RestController
 @RequestMapping("/api/v1/service-orders")
@@ -47,7 +47,7 @@ public class ServiceOrderController implements ServiceOrderControllerDocs {
     @Override
     public ResponseEntity<Page<ServiceOrderDTO>> findAllServices(
             @RequestParam(value = "page", defaultValue = "0") Integer page,
-            @RequestParam(value = "size", defaultValue = "6") Integer size,
+            @RequestParam(value = "size", defaultValue = "5") Integer size,
             @RequestParam(value = "direction", defaultValue = "desc") String direction
     ) {
         var sortDirection = "asc".equalsIgnoreCase(direction) ? Sort.Direction.ASC : Sort.Direction.DESC;
@@ -66,12 +66,20 @@ public class ServiceOrderController implements ServiceOrderControllerDocs {
 
     @GetMapping(value = "/date", produces = MediaType.APPLICATION_JSON_VALUE)
     @Override
-    public ResponseEntity<List<ServiceOrderDTO>> findOrderByDate(
+    public ResponseEntity<Page<ServiceOrderDTO>> findOrderByDate(
             @Parameter(description = "Order date in dd-MM-yyyy format", example = "18-12-2026", required = true)
             @RequestParam
             @DateTimeFormat(pattern = "dd-MM-yyyy")
-            LocalDate date) {
-        List<ServiceOrderDTO> orders = service.findServiceOrdersByDate(date);
+            LocalDate date,
+            @RequestParam(value = "page", defaultValue = "0") Integer page,
+            @RequestParam(value = "size", defaultValue = "5") Integer size,
+            @RequestParam(value = "direction", defaultValue = "desc") String direction
+    ) {
+        var sortDirection = "asc".equalsIgnoreCase(direction) ? Sort.Direction.ASC : Sort.Direction.DESC;
+        Sort sort = Sort.by(sortDirection, "deviceReceivedOn").and(Sort.by(sortDirection, "id"));
+        Pageable pageable = PageRequest.of(page, size, sort);
+
+        Page<ServiceOrderDTO> orders = service.findServiceOrdersByDate(date, pageable);
         if (orders.isEmpty()) {
             return ResponseEntity.noContent().build();
         }
@@ -80,12 +88,20 @@ public class ServiceOrderController implements ServiceOrderControllerDocs {
 
     @GetMapping(value = "/month", produces = MediaType.APPLICATION_JSON_VALUE)
     @Override
-    public ResponseEntity<List<ServiceOrderDTO>> findOrderByMonth(
+    public ResponseEntity<Page<ServiceOrderDTO>> findOrderByMonth(
             @Parameter(description = "Month and year in MM-yyyy format", example = "12-2026", required = true)
             @RequestParam
             @DateTimeFormat(pattern = "MM-yyyy")
-            YearMonth month) {
-        List<ServiceOrderDTO> orders = service.findServiceOrdersByMonth(month);
+            YearMonth month,
+            @RequestParam(value = "page", defaultValue = "0") Integer page,
+            @RequestParam(value = "size", defaultValue = "5") Integer size,
+            @RequestParam(value = "direction", defaultValue = "desc") String direction
+    ) {
+        var sortDirection = "asc".equalsIgnoreCase(direction) ? Sort.Direction.ASC : Sort.Direction.DESC;
+        Sort sort = Sort.by(sortDirection, "deviceReceivedOn").and(Sort.by(sortDirection, "id"));
+        Pageable pageable = PageRequest.of(page, size, sort);
+
+        Page<ServiceOrderDTO> orders = service.findServiceOrdersByMonth(month, pageable);
         if (orders.isEmpty()) {
             return ResponseEntity.noContent().build();
         }
@@ -110,6 +126,32 @@ public class ServiceOrderController implements ServiceOrderControllerDocs {
             )
             @RequestBody ServiceOrderDTO serviceOrder) {
         return ResponseEntity.ok(service.updateOrder(serviceOrder));
+    }
+
+    @GetMapping(value = "/status", produces = MediaType.APPLICATION_JSON_VALUE)
+    @Override
+    public ResponseEntity<Page<ServiceOrderDTO>> findByStatus(
+            @RequestParam ServiceOrderStatus status,
+            @RequestParam(value = "page", defaultValue = "0") Integer page,
+            @RequestParam(value = "size", defaultValue = "5") Integer size,
+            @RequestParam(value = "direction", defaultValue = "desc") String direction
+    ) {
+        var sortDirection = "asc".equalsIgnoreCase(direction)
+                ? Sort.Direction.ASC
+                : Sort.Direction.DESC;
+
+        Sort sort = Sort.by(sortDirection, "deviceReceivedOn")
+                .and(Sort.by(sortDirection, "id"));
+
+        Pageable pageable = PageRequest.of(page, size, sort);
+
+        Page<ServiceOrderDTO> orders = service.findServiceOrdersByStatus(status, pageable);
+
+        if (orders.isEmpty()) {
+            return ResponseEntity.noContent().build();
+        }
+
+        return ResponseEntity.ok(orders);
     }
 
     @DeleteMapping("/{protocol}")
